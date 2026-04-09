@@ -12,6 +12,23 @@
 
 ## 运行方式
 
+先复制配置文件：
+
+```bash
+copy demo\.env.example demo\.env
+```
+
+然后修改 `demo/.env` 中的配置：
+
+```env
+DEMO_ADDR=:8081
+EPAY_BASE_URL=https://z-pay.cn
+EPAY_PID=你的商户PID
+EPAY_KEY=你的商户密钥
+```
+
+最后启动：
+
 ```bash
 go run ./demo
 ```
@@ -19,18 +36,10 @@ go run ./demo
 默认启动地址：
 
 ```text
-http://127.0.0.1:8080
+http://127.0.0.1:8081
 ```
 
-你也可以通过环境变量预填配置：
-
-```bash
-set EPAY_BASE_URL=https://z-pay.cn
-set EPAY_PID=你的商户PID
-set EPAY_KEY=你的商户密钥
-set DEMO_ADDR=:8080
-go run ./demo
-```
+Demo 启动时会优先读取 `demo/.env`，如果系统环境变量里存在同名配置，则系统环境变量优先。
 
 ## 联调说明
 

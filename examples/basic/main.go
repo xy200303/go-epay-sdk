@@ -6,7 +6,7 @@ import (
 	"log"
 	"time"
 
-	epay "go-epay/src"
+	epay "github.com/xy200303/go-epay-sdk"
 )
 
 func main() {

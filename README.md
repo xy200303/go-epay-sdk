@@ -15,11 +15,8 @@
 ## 安装
 
 ```bash
-go mod init your-project
-go get ./...
+go get github.com/xy200303/go-epay-sdk
 ```
-
-如果你准备发布到自己的仓库，把 `go.mod` 里的模块名改成你的仓库路径即可。
 
 ## 快速开始
 
@@ -30,7 +27,7 @@ import (
 	"context"
 	"fmt"
 
-	epay "go-epay/src"
+	epay "github.com/xy200303/go-epay-sdk"
 )
 
 func main() {
