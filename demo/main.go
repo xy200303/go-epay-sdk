@@ -136,16 +136,20 @@ type formData struct {
 }
 
 type app struct {
-	mu       sync.Mutex
-	form     formData
-	logs     []string
-	lastResp string
+	mu        sync.Mutex
+	form      formData
+	logs      []string
+	lastResp  string
+	notifyURL string
+	returnURL string
 }
 
 func main() {
 	loadDotEnv("demo/.env")
 
 	a := &app{
+		notifyURL: strings.TrimSpace(os.Getenv("EPAY_NOTIFY_URL")),
+		returnURL: strings.TrimSpace(os.Getenv("EPAY_RETURN_URL")),
 		form: formData{
 			BaseURL:  defaultEnv("EPAY_BASE_URL", epay.DefaultBaseURL),
 			PID:      os.Getenv("EPAY_PID"),
@@ -185,9 +189,12 @@ func (a *app) handleIndex(c *gin.Context) {
 		logText = "暂无通知记录"
 	}
 
+	notifyURL := a.resolveNotifyURL(c)
+	returnURL := a.resolveReturnURL(c)
+
 	c.HTML(http.StatusOK, "index", gin.H{
-		"NotifyURL": currentBaseURL(c) + "/notify",
-		"ReturnURL": currentBaseURL(c) + "/return",
+		"NotifyURL": notifyURL,
+		"ReturnURL": returnURL,
 		"Form":      form,
 		"Logs":      logText,
 		"Result":    result,
@@ -218,8 +225,8 @@ func (a *app) handleCreate(c *gin.Context) {
 	}
 
 	client := epay.NewClient(form.PID, form.Key, epay.WithBaseURL(form.BaseURL))
-	notifyURL := currentBaseURL(c) + "/notify"
-	returnURL := currentBaseURL(c) + "/return"
+	notifyURL := a.resolveNotifyURL(c)
+	returnURL := a.resolveReturnURL(c)
 	mode := strings.TrimSpace(c.PostForm("mode"))
 
 	a.mu.Lock()
@@ -340,6 +347,20 @@ func currentBaseURL(c *gin.Context) string {
 		scheme = forwarded
 	}
 	return scheme + "://" + c.Request.Host
+}
+
+func (a *app) resolveNotifyURL(c *gin.Context) string {
+	if a.notifyURL != "" {
+		return a.notifyURL
+	}
+	return currentBaseURL(c) + "/notify"
+}
+
+func (a *app) resolveReturnURL(c *gin.Context) string {
+	if a.returnURL != "" {
+		return a.returnURL
+	}
+	return currentBaseURL(c) + "/return"
 }
 
 func defaultEnv(key, fallback string) string {

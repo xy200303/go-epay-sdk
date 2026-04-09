@@ -23,6 +23,8 @@ copy demo\.env.example demo\.env
 ```env
 DEMO_ADDR=:8081
 EPAY_BASE_URL=https://z-pay.cn
+EPAY_NOTIFY_URL=
+EPAY_RETURN_URL=
 EPAY_PID=你的商户PID
 EPAY_KEY=你的商户密钥
 ```
@@ -40,6 +42,10 @@ http://127.0.0.1:8081
 ```
 
 Demo 启动时会优先读取 `demo/.env`，如果系统环境变量里存在同名配置，则系统环境变量优先。
+
+- `EPAY_NOTIFY_URL`：异步通知地址
+- `EPAY_RETURN_URL`：同步返回地址
+- 如果这两个配置为空，Demo 会自动使用当前站点地址拼接 `/notify` 和 `/return`
 
 ## 联调说明
 
